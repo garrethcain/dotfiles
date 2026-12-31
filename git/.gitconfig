@@ -3,3 +3,5 @@
 	email = 131425164+garrethcain@users.noreply.github.com
 [init]
 	defaultBranch = main
+[core]
+	editor = nvim

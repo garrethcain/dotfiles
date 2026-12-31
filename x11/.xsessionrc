@@ -13,3 +13,6 @@ export PATH="$HOME/.local/bin:$PATH"
 # CapsLock = Hyper (mod3) for i3 binds; xcape turns a tap into Esc
 setxkbmap -option caps:hyper
 xmodmap -e "remove mod4 = Hyper_L" -e "add mod3 = Hyper_L"
+
+# default editor for session-launched apps
+export EDITOR=nvim VISUAL=nvim

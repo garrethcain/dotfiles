@@ -4,3 +4,6 @@ font-size = 12
 window-padding-x = 8
 window-padding-y = 8
 window-decoration = none
+
+# MX Master 3S high-res wheel emits many events per detent — lower = slower scroll
+mouse-scroll-multiplier = 0.25

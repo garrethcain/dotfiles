@@ -45,3 +45,5 @@ alias lt='eza --tree --level=2 --icons'
 alias h='herdr'
 alias hr='herdr --remote gcain@10.0.4.203'
 alias he='herdr --remote gcain@eevi-srv-01'
+
+export EDITOR=nvim VISUAL=nvim
