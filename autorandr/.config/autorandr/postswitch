@@ -1,0 +1,28 @@
+#!/bin/sh
+# per-profile DPI + repaint after display switch.
+# NOTE: this autorandr version passes the profile as $AUTORANDR_CURRENT_PROFILE
+# (env) — neither argv nor $AUTOPROFILE. Reading the wrong one silently made
+# every dock apply use the mobile DPI (120 instead of 144).
+# "docked-swapped"/"docked-open"/"docked-swapped-open" are the same physical
+# dock layout as "docked": the two evdi outputs swap physical monitors between
+# DisplayLink restarts (nondeterministic enumeration order), so autorandr has
+# one profile per ordering, plus an -open variant per ordering for when the
+# laptop lid is up (autorandr treats a closed lid as disconnected when other
+# outputs are connected).
+# NOTE: profiles deliberately contain no "crtc N" lines. evdi CRTCs are
+# re-created with new ids on every DisplayLink restart; pinned crtc values
+# make xrandr fail with "output ... cannot use crtc" after a replug. If a
+# profile is re-saved with autorandr --save, strip the crtc lines again.
+PROFILE="${AUTORANDR_CURRENT_PROFILE:-${AUTOPROFILE:-$1}}"
+case "$PROFILE" in docked*) DPI=144;; *) DPI=120;; esac
+echo "$(date '+%F %T') profile=$PROFILE dpi=$DPI" >> "$HOME/.local/state/autorandr-postswitch.log" 2>/dev/null
+xrandr --dpi $DPI 2>/dev/null
+printf "Xft.dpi: %s\n" $DPI | xrdb -merge
+# Rebind polybars to the new monitor set (the launch script puts a bar on
+# every active output, including the panel in the docked-open profiles).
+$HOME/.local/bin/polybar-launch.sh
+sleep 1
+feh --bg-fill /usr/share/backgrounds/surface-mountains.png 2>/dev/null
+pkill -x picom 2>/dev/null
+sleep 0.5
+picom --config $HOME/.config/picom/picom.conf -b

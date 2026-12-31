@@ -1,0 +1,15 @@
+# Sourced by /etc/X11/Xsession.d/40x11-common_xsessionrc before the WM starts.
+# Debian's lightdm-xsession does not source ~/.profile, so session PATH must be
+# set here for ~/.local/bin tools (ghostty, zen, herdr, ...) to be launchable
+# from i3 bindsyms.
+export PATH="$HOME/.local/bin:$PATH"
+
+# Flatpak apps (zen, ...) install desktop files in the flatpak export dir,
+# which launchers (rofi/dmenu) only find via XDG_DATA_DIRS. Debian normally
+# sets this in /etc/profile.d/flatpak.sh, but lightdm-xsession doesn't
+# source /etc/profile.d/, so it must be sourced here.
+. /etc/profile.d/flatpak.sh
+
+# CapsLock = Hyper (mod3) for i3 binds; xcape turns a tap into Esc
+setxkbmap -option caps:hyper
+xmodmap -e "remove mod4 = Hyper_L" -e "add mod3 = Hyper_L"

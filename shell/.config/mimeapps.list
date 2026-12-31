@@ -1,0 +1,6 @@
+[Default Applications]
+x-scheme-handler/obsidian=md.obsidian.Obsidian.desktop
+x-scheme-handler/perplexity-app=perplexity.desktop
+
+[Added Associations]
+x-scheme-handler/obsidian=md.obsidian.Obsidian.desktop;

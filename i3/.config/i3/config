@@ -1,0 +1,193 @@
+# i3 config — Dell XPS 13 9320 (Thunderbolt 4) / HiDPI, tokyo-night palette
+set $mod Mod4
+set $term /home/gcain/.local/bin/ghostty
+
+font pango:DejaVu Sans Mono 11
+
+# HiDPI scaling
+exec --no-startup-id xrandr --dpi 120
+exec --no-startup-id xrdb -merge $HOME/.Xresources
+
+# wallpaper BEFORE picom so the compositor sees the final root pixmap
+exec_always --no-startup-id feh --bg-fill /usr/share/backgrounds/surface-mountains.png
+
+# autostart
+exec --no-startup-id picom --config $HOME/.config/picom/picom.conf -b
+exec_always --no-startup-id sleep 3 && autorandr --change --skip-options crtc
+exec --no-startup-id nm-applet
+# idle policy: warn (dim + toast) at 5 min, lock at 6 min, DPMS off at 8 min.
+# xset s TIMEOUT CYCLE: notifier at TIMEOUT, locker at TIMEOUT+CYCLE.
+exec --no-startup-id xset s noblank
+exec --no-startup-id xset s 300 60
+exec --no-startup-id xset dpms 480 480 480
+exec --no-startup-id xss-lock --notifier /home/gcain/.config/i3/lock-warn.sh --transfer-sleep-lock -- /home/gcain/.config/i3/lock.sh
+exec --no-startup-id dunst
+exec --no-startup-id /usr/libexec/polkit-mate-authentication-agent-1
+exec --no-startup-id udiskie -t
+exec --no-startup-id blueman-applet
+
+# launchers
+bindsym $mod+Return exec $term
+bindsym $mod+d exec --no-startup-id ~/.config/rofi/launchers/type-2/launcher.sh
+bindsym $mod+Shift+f exec $term -e yazi
+bindsym $mod+Shift+q kill
+bindsym $mod+Shift+x exec --no-startup-id /home/gcain/.config/i3/lock.sh
+
+# always float these apps
+for_window [class="Pavucontrol"] floating enable
+for_window [class="Blueman-manager"] floating enable
+
+# focus (vim-style)
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+# move the entire focused workspace between screens: h = external, l = laptop.
+# Explicit output targets, not directions: i3's "output left/right" wraps
+# around, which with only two screens inverted the arrows (Right on the
+# rightmost output moved the workspace to the left screen).
+bindsym $mod+Ctrl+h move workspace to output DP-1
+bindsym $mod+Ctrl+l move workspace to output eDP-1
+
+# move the focused window in a direction
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# layout
+bindsym $mod+b split h
+bindsym $mod+v split v
+bindsym $mod+f fullscreen toggle
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+bindsym $mod+a focus parent
+
+# workspaces
+# odd workspaces on the external screen (primary), even on the laptop.
+# odd follows the primary output so it survives DP-1 (direct USB-C) vs DP-3 (dock).
+workspace 1 output primary
+workspace 3 output primary
+workspace 5 output primary
+workspace 7 output primary
+workspace 9 output primary
+workspace 2 output eDP-1
+workspace 4 output eDP-1
+workspace 6 output eDP-1
+workspace 8 output eDP-1
+workspace 10 output eDP-1
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+
+# volume / brightness
+bindsym XF86AudioRaiseVolume exec --no-startup-id ~/.local/bin/osd.sh vol-up
+bindsym XF86AudioLowerVolume exec --no-startup-id ~/.local/bin/osd.sh vol-down
+bindsym XF86AudioMute exec --no-startup-id ~/.local/bin/osd.sh mute
+bindsym XF86AudioMicMute exec --no-startup-id ~/.local/bin/osd.sh mic
+bindsym XF86MonBrightnessUp exec --no-startup-id ~/.local/bin/osd.sh bri-up
+bindsym XF86MonBrightnessDown exec --no-startup-id ~/.local/bin/osd.sh bri-down
+
+# media keys / screenshots
+bindsym Print exec --no-startup-id flameshot gui
+bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
+bindsym XF86AudioNext exec --no-startup-id playerctl next
+bindsym XF86AudioPrev exec --no-startup-id playerctl previous
+
+# resize mode
+mode "resize" {
+    bindsym h resize shrink width 10 px or 5 ppt
+    bindsym j resize grow height 10 px or 5 ppt
+    bindsym k resize shrink height 10 px or 5 ppt
+    bindsym l resize grow width 10 px or 5 ppt
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# reload / restart / exit
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r restart
+bindsym $mod+Shift+e exec --no-startup-id ~/.config/rofi/powermenu/type-2/powermenu.sh
+
+# appearance
+default_border pixel 3
+default_floating_border pixel 3
+smart_borders on
+# gaps inner 4
+gaps inner 0
+gaps outer 0
+
+client.focused          #7aa2f7 #24283b #c0caf5 #7aa2f7 #7aa2f7
+client.focused_inactive #292e42 #1f2335 #a9b1d6 #292e42 #292e42
+client.unfocused        #292e42 #1f2335 #565f89 #292e42 #292e42
+client.urgent           #f7768e #1f2335 #c0caf5 #f7768e #f7768e
+client.placeholder      #000000 #1f2335 #c0caf5 #000000 #000000
+
+#bar {
+#    position top
+#    status_command i3status
+#    font pango:DejaVu Sans Mono 12
+#    tray_output primary
+#    separator_symbol " | "
+#    colors {
+#        background #1a1b26
+#        statusline #a9b1d6
+#        separator  #3b4261
+#        focused_workspace  #1a1b26 #7aa2f7 #1a1b26
+#        active_workspace   #1a1b26 #24283b #a9b1d6
+#        inactive_workspace #1a1b26 #16161e #565f89
+#        urgent_workspace   #1a1b26 #f7768e #1a1b26
+#    }
+#}
+#
+## Iriun webcam: run in background on ws9 (window close quits the app)
+#for_window [class="iriunwebcam"] floating enable, move container to workspace 9
+#
+## touchpad workspace gestures
+#exec --no-startup-id libinput-gestures
+#
+## caps dual-role + colour toggle + hyper demo
+#exec --no-startup-id xcape -e "Hyper_L=Escape" -t 200
+#exec --no-startup-id gammastep
+#bindsym $mod+g exec --no-startup-id "pkill -USR1 gammastep && dunstify -t 900 -u low Colour toggled"
+#bindsym Mod3+Tab workspace back_and_forth
+#exec --no-startup-id ~/.local/bin/idle-watch.sh
+exec_always --no-startup-id ~/.local/bin/polybar-launch.sh
+
+# tailscale tailnet switcher
+bindsym $mod+Shift+t exec --no-startup-id ~/.local/bin/ts-switch.sh
+# lid-watch.sh retired: its interim xrandr calls fought autorandr's lid
+# profiles (eDP primary + external beside it on lid open). autorandr now
+# owns lid transitions and the postswitch hook rebinds polybars.
+#exec --no-startup-id ~/.local/bin/lid-watch.sh

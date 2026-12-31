@@ -1,0 +1,120 @@
+[colors]
+background = #1a1b26
+background-alt = #24283b
+foreground = #a9b1d6
+primary = #7aa2f7
+secondary = #9ece6a
+warn = #e0af68
+urgent = #f7768e
+muted = #565f89
+
+[bar/main]
+width = 100%
+height = 26
+radius = 0
+background = ${colors.background}
+foreground = ${colors.foreground}
+padding-left = 8
+padding-right = 8
+module-margin-left = 2
+module-margin-right = 2
+font-0 = JetBrainsMono Nerd Font:size=11;2
+modules-left = i3
+modules-right = filesystem network battery pulseaudio date
+tray-position = right
+tray-background = ${colors.background}
+tray-padding = 4
+enable-ipc = true
+cursor-click = pointer
+wm-restack = i3
+override-redirect = false
+
+[module/i3]
+type = internal/i3
+pin-workspaces = true
+show-urgent = true
+strip-wsnumbers = false
+index-sort = true
+format = <label-state> <label-mode>
+label-mode = %mode%
+label-mode-background = ${colors.warn}
+label-mode-padding = 2
+label-focused = %index%
+label-focused-background = ${colors.primary}
+label-focused-foreground = ${colors.background}
+label-focused-padding = 2
+label-unfocused = %index%
+label-unfocused-padding = 2
+label-visible = %index%
+label-visible-padding = 2
+label-urgent = %index%!
+label-urgent-background = ${colors.urgent}
+label-urgent-foreground = ${colors.background}
+label-urgent-padding = 2
+
+[module/filesystem]
+type = internal/fs
+mount-0 = /
+fixed-values = true
+spacing = 6
+label-mounted = " / %percentage_used%%"
+label-mounted-foreground = ${colors.muted}
+warn-percentage = 90
+
+[module/network]
+type = internal/network
+interface-type = wireless
+label-connected = "%essid% %signal%%"
+label-connected-foreground = ${colors.secondary}
+label-disconnected = "wifi off"
+label-disconnected-foreground = ${colors.muted}
+
+[module/battery]
+type = internal/battery
+battery = BAT0
+adapter = AC
+full-at = 97
+low-at = 20
+poll-interval = 30
+format-charging = <label-charging>
+format-discharging = <ramp-capacity> <label-discharging>
+format-full = <label-full>
+label-charging = " %percentage%%"
+label-discharging = %percentage%%
+label-full = " full"
+ramp-capacity-0 = ""
+ramp-capacity-0-foreground = ${colors.urgent}
+ramp-capacity-1 = ""
+ramp-capacity-1-foreground = ${colors.urgent}
+ramp-capacity-2 = ""
+ramp-capacity-2-foreground = ${colors.warn}
+ramp-capacity-3 = ""
+ramp-capacity-4 = ""
+animation-low-0 = ""
+animation-low-0-foreground = ${colors.urgent}
+animation-low-1 = " "
+animation-low-1-foreground = ${colors.urgent}
+animation-low-framerate = 2
+
+[module/pulseaudio]
+type = internal/pulseaudio
+use-ui-max = false
+format-volume = <ramp-volume> <label-volume>
+label-volume = %percentage%%
+scroll-up = ~/.local/bin/osd.sh vol-up
+scroll-down = ~/.local/bin/osd.sh vol-down
+format-muted = "  muted"
+format-muted-foreground = ${colors.muted}
+label-muted = 
+ramp-volume-0 = ""
+ramp-volume-1 = ""
+ramp-volume-2 = ""
+click-right = pamixer -t
+
+[module/date]
+type = internal/date
+interval = 30
+date = %a %d %b
+time = %H:%M
+label = %date%   %time%
+label-foreground = ${colors.primary}
